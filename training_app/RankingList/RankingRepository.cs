@@ -1,12 +1,11 @@
 ﻿using Aim_Trainer.GameData;
 using Microsoft.VisualBasic;
-using System.Globalization;
 
 namespace Aim_Trainer.RankingList
 {
     public class RankingRepository
     {
-        private readonly RankingDatabase database = new RankingDatabase();
+        private readonly RankingDatabase database = new();
         public void Add(RankingEntry entry)
         {
             database.Add(entry);
@@ -86,7 +85,7 @@ namespace Aim_Trainer.RankingList
                             .OrderByDescending(e => e.Score)];
 
         public List<RankingEntry> SortedAfterHitScoreInPercentage() =>
-        [.. WholeList.OrderByDescending(e => e.HitScoreInPercent),];
+        [.. WholeList.OrderByDescending(e => e.HitScoreInPercent)];
 
         public void GameEvaluation(Round Round)
         {
