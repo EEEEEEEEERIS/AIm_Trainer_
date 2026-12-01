@@ -13,68 +13,68 @@ namespace Aim_Trainer
         public Moorhuhn()
         {
             InitializeComponent();
-            _moorhuhnAnimationTimer.Tick += MoorhuhnAnimationTimer_Tick;
+            _moorhunhAnimationTimer.Tick += moorhunhAnimationTimer_Tick;
             SetStyle(ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
             DoubleBuffered = true;
         }
 
         private float _GeschwindigkeitX { get; set; } = 15;
-        public readonly System.Windows.Forms.Timer _moorhuhnAnimationTimer = new() { Interval = 16 };
+        public readonly System.Windows.Forms.Timer _moorhunhAnimationTimer = new() { Interval = 16 };
 
-        private readonly Image _moorhuhnImage = Properties.Resources.moorhunh;
+        private readonly Image _moorhunhImage = Properties.Resources.moorhunh;
         public int chickenSize = 80;
-        private const int SmallChicken = 50;
-        private const int BigChicken = 120;
+        private const int SMALLCHICKEN = 50;
+        private const int BIGCHICKEN = 120;
         private int _xLocation;
-        public event EventHandler? MoorhuhnHit;
+        public event EventHandler? moorhunhHit;
         public event EventHandler<MouseEventArgs>? MissedClick;
         public Rectangle ChickenArea => new(_xLocation, 50, chickenSize, chickenSize );
         private readonly Random _random = new();
 
-        public void AnimateMoorhuhn()
+        public void Animatemoorhunh()
         {
 
-            if (_moorhuhnAnimationTimer.Enabled)
+            if (_moorhunhAnimationTimer.Enabled)
                 return;
             _xLocation = -chickenSize;
 
             if (_random.Next(2) == 0)
             {
-                chickenSize = SmallChicken;
+                chickenSize = SMALLCHICKEN;
             }
             else
             {
-                chickenSize = BigChicken;
+                chickenSize = BIGCHICKEN;
             }
-            _moorhuhnAnimationTimer.Start();
+            _moorhunhAnimationTimer.Start();
             Show();
             BringToFront();
         }
 
-        public void MoorHuhnBewegen(Size feld)
+        public void moorhunhBewegen(Size feld)
         {
             int neuX = _xLocation + (int)_GeschwindigkeitX;
 
             if (neuX > feld.Width)
             {
-               _moorhuhnAnimationTimer.Stop();
+               _moorhunhAnimationTimer.Stop();
                 Hide();
                 return;
             }
             _xLocation = neuX;
         }
 
-        private void MoorhuhnAnimationTimer_Tick(object? sender, EventArgs e)
+        private void moorhunhAnimationTimer_Tick(object? sender, EventArgs e)
         {
-            MoorHuhnBewegen(ClientSize);
+            moorhunhBewegen(ClientSize);
             Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            e.Graphics.DrawImage(_moorhuhnImage, _xLocation, 50, chickenSize, chickenSize);
+            e.Graphics.DrawImage(_moorhunhImage, _xLocation, 50, chickenSize, chickenSize);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -84,9 +84,9 @@ namespace Aim_Trainer
             if (!ChickenArea.Contains(e.Location))
                 return;
 
-            _moorhuhnAnimationTimer.Stop();
+            _moorhunhAnimationTimer.Stop();
             Hide();
-            MoorhuhnHit?.Invoke(this, EventArgs.Empty);
+            moorhunhHit?.Invoke(this, EventArgs.Empty);
         }
     }
 }
