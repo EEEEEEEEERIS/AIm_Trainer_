@@ -78,7 +78,7 @@ namespace Aim_Trainer.Targets
                 MoorhuhnEvent?.Invoke(this, EventArgs.Empty);
             }
 
-            if (_randomNumber.Next(100) < 90)
+            if (_randomNumber.Next(100) < 40)
             {
                 BottelEvent?.Invoke(this, EventArgs.Empty);
             }
