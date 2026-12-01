@@ -31,6 +31,7 @@ namespace Aim_Trainer
 
         private System.Windows.Forms.Timer bottel_Timer = new() { Interval = 1000 };
         private int timerCounter = 0;
+        public event EventHandler<MouseEventArgs>? MissedClick;
 
         public void BottelAppearance()
         {
@@ -65,7 +66,11 @@ namespace Aim_Trainer
         {
             base.OnMouseDown(e);
 
-            if (!BottelArea.Contains(e.Location)) return;
+            if (!BottelArea.Contains(e.Location))
+            {
+                MissedClick?.Invoke(this, e);
+                return;
+            }
 
             bottel_Timer.Stop();
             Hide();

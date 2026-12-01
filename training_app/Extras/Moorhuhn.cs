@@ -28,6 +28,7 @@ namespace Aim_Trainer
         private const int BigChicken = 120;
         private int _xLocation;
         public event EventHandler? MoorhuhnHit;
+        public event EventHandler<MouseEventArgs>? MissedClick;
         private Rectangle ChickenArea => new(_xLocation, 50, chickenSize, chickenSize );
         private readonly Random _random = new();
 

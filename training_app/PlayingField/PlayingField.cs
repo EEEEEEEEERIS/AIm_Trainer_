@@ -29,6 +29,8 @@ namespace Aim_Trainer
 
             _gameState.targetFactory.MoorhuhnEvent += (s, e) => _moorhuhn.AnimateMoorhuhn();
             _gameState.targetFactory.BottelEvent += (s, e) => _bottel.BottelAppearance();
+            _moorhuhn.MissedClick += (s, e) => _gameState.PlayingField_MouseClick_Event(e);
+            _bottel.MissedClick += (s, e) => _gameState.PlayingField_MouseClick_Event(e);
 
 
             _moorhuhn.MoorhuhnHit += (s, e) =>
