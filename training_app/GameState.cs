@@ -133,7 +133,7 @@ namespace Aim_Trainer
 
             foreach (AimTarget target in targetFactory.targets)
             {
-                 points = ScoreCalculator.CheckingForPoints(e, target);
+                points = ScoreCalculator.CheckingForPoints(e, target);
                 if (points == 0) continue;
 
                 Round.Points += points;

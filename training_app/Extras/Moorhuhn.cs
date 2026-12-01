@@ -29,7 +29,7 @@ namespace Aim_Trainer
         private int _xLocation;
         public event EventHandler? MoorhuhnHit;
         public event EventHandler<MouseEventArgs>? MissedClick;
-        private Rectangle ChickenArea => new(_xLocation, 50, chickenSize, chickenSize );
+        public Rectangle ChickenArea => new(_xLocation, 50, chickenSize, chickenSize );
         private readonly Random _random = new();
 
         public void AnimateMoorhuhn()
