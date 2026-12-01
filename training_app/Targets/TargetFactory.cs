@@ -14,6 +14,7 @@ namespace Aim_Trainer.Targets
         public readonly List<AimTarget> targets = [];
         private Size _playingFieldSize => _settings.PlayingFieldSize;
         public event EventHandler? MoorhuhnEvent;
+        public event EventHandler? BottelEvent;
 
 
 
@@ -75,7 +76,12 @@ namespace Aim_Trainer.Targets
             if (_randomNumber.Next(100) < 10)
             {
                 MoorhuhnEvent?.Invoke(this, EventArgs.Empty);
-            } 
+            }
+
+            if (_randomNumber.Next(100) < 90)
+            {
+                BottelEvent?.Invoke(this, EventArgs.Empty);
+            }
         }
 
         public void AddCircles()

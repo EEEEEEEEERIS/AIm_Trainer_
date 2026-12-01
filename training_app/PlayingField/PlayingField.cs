@@ -13,6 +13,7 @@ namespace Aim_Trainer
         private readonly GameSettings _settings = new();
 
         private readonly Moorhuhn _moorhuhn = new();
+        private readonly Bottel _bottel = new();
 
         public PlayingField()
         {
@@ -27,6 +28,7 @@ namespace Aim_Trainer
             _gameState.AnimationTimer.Tick += AnimationTimer_Tick;
 
             _gameState.targetFactory.MoorhuhnEvent += (s, e) => _moorhuhn.AnimateMoorhuhn();
+            _gameState.targetFactory.BottelEvent += (s, e) => _bottel.BottelAppearance();
 
 
             _moorhuhn.MoorhuhnHit += (s, e) =>
@@ -40,6 +42,13 @@ namespace Aim_Trainer
                     _gameState.Round.Points = _gameState.Round.Points + 7;
                 }
                 _gameState.Round.Hits++;
+                _gameState.Round.Clicks++;
+                PointsCounter.Text = "Punkte: " + _gameState.Round.Points;
+            };
+
+            _bottel.BottelHit += (s, e) =>
+            {
+                _gameState.Round.Points = _gameState.Round.Points +2;
                 _gameState.Round.Clicks++;
                 PointsCounter.Text = "Punkte: " + _gameState.Round.Points;
             };
@@ -84,6 +93,12 @@ namespace Aim_Trainer
             _moorhuhn.Dock = DockStyle.Fill;
             _moorhuhn.BringToFront();
             _moorhuhn.Hide();
+
+            backgroundImagePlayingField.Controls.Add(_bottel);
+            _bottel.Dock = DockStyle.Fill;
+            _bottel.BringToFront();
+            _bottel.Hide();
+
         }
 
         private async void Start_Button_Click(object sender, EventArgs e)
