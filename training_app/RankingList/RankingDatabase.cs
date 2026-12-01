@@ -36,7 +36,7 @@ namespace Aim_Trainer.RankingList
             command.ExecuteNonQuery();
         }
 
-        public void Add(RankingEntry entry)
+        public void AddScoreToDatabase(RankingEntry entry)
         {
             using var connection = new SqliteConnection(ConnectionString);
             connection.Open();
@@ -51,6 +51,7 @@ namespace Aim_Trainer.RankingList
             command.Parameters.AddWithValue("$playedAt", entry.CreationDate.ToString("yyyy-MM-dd HH:mm:ss"));
             command.Parameters.AddWithValue("$difficulty", entry.Difficulty.ToString());
             command.ExecuteNonQuery();
+            connection.Close();
         }
 
         public List<RankingEntry> GetAll()
@@ -77,10 +78,11 @@ namespace Aim_Trainer.RankingList
                     Difficulty = Enum.Parse<GameSettings.Difficulty>(reader.GetString(5))
                 });
             }
+            connection.Close();
             return entries;
         }
 
-        public List<RankingEntry> GetByDifficulty(GameSettings.Difficulty difficulty)
+        public List<RankingEntry> GetEntriesByDifficulty(GameSettings.Difficulty difficulty)
         {
             var entries = new List<RankingEntry>();
             using var connection = new SqliteConnection(ConnectionString);

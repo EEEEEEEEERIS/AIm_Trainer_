@@ -8,7 +8,7 @@ namespace Aim_Trainer.RankingList
         private readonly RankingDatabase database = new();
         public void Add(RankingEntry entry)
         {
-            database.Add(entry);
+            database.AddScoreToDatabase(entry);
             WholeList.Add(entry);
         }
 
@@ -19,7 +19,7 @@ namespace Aim_Trainer.RankingList
 
         public List<RankingEntry> GetByDifficulty(GameSettings.Difficulty difficulty)
         {
-            return database.GetByDifficulty(difficulty);
+            return database.GetEntriesByDifficulty(difficulty);
         }
 
         public void ShowRankingAccordingToDifficulty(GameSettings.Difficulty difficultyLevel)
