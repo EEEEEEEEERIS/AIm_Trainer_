@@ -1,7 +1,6 @@
 ﻿using Aim_Trainer.GameData;
 using Aim_Trainer.RankingList;
 using Aim_Trainer.Targets;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Aim_Trainer
 {

@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 using Microsoft.Data.Sqlite;
-using System.IO;
 using Aim_Trainer.GameData;
 
 namespace Aim_Trainer.RankingList

@@ -1,6 +1,5 @@
 using Aim_Trainer.GameData;
 using Aim_Trainer.RankingList;
-using Aim_Trainer.Targets;
 
 namespace Aim_Trainer
 {
@@ -27,13 +26,13 @@ namespace Aim_Trainer
             _gameState = new GameState(_settings, _startScreen, this, _repository);
             _gameState.AnimationTimer.Tick += AnimationTimer_Tick;
 
-            _gameState.targetFactory.MoorhuhnEvent += (s, e) => _moorhuhn.AnimateMoorhuhn();
+            _gameState.targetFactory.MoorhuhnEvent += (s, e) => _moorhuhn.Animatemoorhunh();
             _gameState.targetFactory.BottelEvent += (s, e) => _bottel.BottelAppearance();
             _moorhuhn.MissedClick += (s, e) => _gameState.PlayingField_MouseClick_Event(e);
             _bottel.MissedClick += (s, e) => _gameState.PlayingField_MouseClick_Event(e);
 
 
-            _moorhuhn.MoorhuhnHit += (s, e) =>
+            _moorhuhn.moorhunhHit += (s, e) =>
             {
                 if (_moorhuhn.chickenSize > 50)
                 {

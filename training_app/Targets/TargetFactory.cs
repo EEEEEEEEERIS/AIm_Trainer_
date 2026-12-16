@@ -1,7 +1,4 @@
 ﻿using Aim_Trainer.GameData;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Aim_Trainer.Targets
 {

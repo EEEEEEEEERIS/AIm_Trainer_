@@ -1,5 +1,4 @@
 ﻿using Aim_Trainer.Targets;
-using System;
 
 namespace Aim_Trainer.RankingList
 {
