@@ -67,7 +67,6 @@ namespace Aim_Trainer.Controller
         public async Task PlayTimeTimer_Event()
         {
             Round.PlaytimeCounter();
-            _playingField.showsTimeAslabel.Text = "Zeit:" + Round.RemainingPlaytime;
 
             if (Round.RemainingPlaytime <= 0)
             {
@@ -75,7 +74,7 @@ namespace Aim_Trainer.Controller
                 {
                     _playingField.heartAnimation.ResetEnding();
 
-                    _playingField.heartAnimation.Show();
+                    _playingField.HeartEndingShow();
 
                     _playingField.playtimeTimer.Stop();
                     return;
@@ -104,7 +103,6 @@ namespace Aim_Trainer.Controller
 
                 PointsAnimation.Add(points, e.X, e.Y);
 
-                _playingField.PointsCounter.Text = "Punkte: " + Round.Points;
                 targetFactory.RenewPositionOfTargets(target);
             }
         }
@@ -118,7 +116,6 @@ namespace Aim_Trainer.Controller
                 targetFactory.TrackingAnimation(_playingField.backgroundImagePlayingField.ClientSize);
             }
 
-            _playingField.backgroundImagePlayingField.Invalidate();
         }
 
         public async Task GameOver()

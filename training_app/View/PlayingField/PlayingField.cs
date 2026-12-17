@@ -114,6 +114,11 @@ namespace Aim_Trainer
             PointsCounter.Text = $"Punkte: {_gameState.Round.Points}";
         }
 
+        public void HeartEndingShow()
+        {
+            heartAnimation.Show();
+        }
+
         private async void Start_Button_Click(object sender, EventArgs e)
         {
             _startScreen.Hide();
@@ -127,7 +132,8 @@ namespace Aim_Trainer
 
         private async void PlayTimeTimer_Tick(object? sender, EventArgs e)
         {
-            _gameState.PlayTimeTimer_Event();
+            await _gameState.PlayTimeTimer_Event();
+            showsTimeAslabel.Text = "Zeit: " + _gameState.Round.RemainingPlaytime;
         }
       
         private void PlayingField_Paint(object? sender, PaintEventArgs e)
@@ -142,11 +148,13 @@ namespace Aim_Trainer
         public void PlayingField_MouseClick(object? sender, MouseEventArgs e)
         {
              _gameState.PlayingField_MouseClick_Event(e);
+             PointsCounter.Text = "Punkte: " + _gameState.Round.Points;
         }
 
        private void AnimationTimer_Tick(object? sender, EventArgs e)
         {
             _gameState.AnimationTimer_Event();
+            backgroundImagePlayingField.Invalidate();
         }
 
         public void ShowMenu()
