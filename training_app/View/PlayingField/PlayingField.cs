@@ -1,5 +1,7 @@
-using Aim_Trainer.GameData;
-using Aim_Trainer.RankingList;
+using Aim_Trainer.Controllor;
+using Aim_Trainer.Model.GameData;
+using Aim_Trainer.Model.RankingList;
+using Aim_Trainer.View;
 
 namespace Aim_Trainer
 {
@@ -10,6 +12,7 @@ namespace Aim_Trainer
         private readonly GameState _gameState;
         private readonly RankingRepository _repository = new();
         private readonly GameSettings _settings = new();
+        private readonly Countdown countdown;
 
         private readonly Moorhuhn _moorhuhn = new();
         private readonly Bottel _bottel = new();
@@ -23,7 +26,7 @@ namespace Aim_Trainer
             playtimeTimer.Interval = 1000;
             playtimeTimer.Tick += PlayTimeTimer_Tick;
 
-            _gameState = new GameState(_settings, _startScreen, this, _repository);
+            _gameState = new GameState(_settings, _startScreen, this, repository: _repository, countdown);
             _gameState.AnimationTimer.Tick += AnimationTimer_Tick;
 
             _gameState.targetFactory.MoorhuhnEvent += (s, e) => _moorhuhn.Animatemoorhunh();
@@ -123,7 +126,7 @@ namespace Aim_Trainer
             _gameState.targetFactory.DrawTargets(e);
             _gameState.AnimationTimer.Start();
             _gameState.PointsAnimation.Draw(e.Graphics);
-            _gameState.DrawCountdown(e.Graphics);
+            _gameState.countdown.DrawCountdown(e.Graphics);
 
         }
 

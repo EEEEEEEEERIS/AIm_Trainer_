@@ -1,13 +1,17 @@
-﻿using Aim_Trainer.GameData;
-using Aim_Trainer.RankingList;
+﻿using Aim_Trainer.Model;
+using Aim_Trainer.Model.GameData;
+using Aim_Trainer.Model.RankingList;
+using Aim_Trainer.Model.Targets;
 using Aim_Trainer.Targets;
+using Aim_Trainer.View;
 
-namespace Aim_Trainer
+namespace Aim_Trainer.Controllor
 {
     public class GameState
     {
         private readonly GameSettings _settings;
         private readonly StartScreen _startScreen;
+        public readonly Countdown countdown;
         public PointsAnimation PointsAnimation { get; } = new();
         private PlayingField _playingField;
         public readonly TargetFactory targetFactory;
@@ -16,12 +20,13 @@ namespace Aim_Trainer
         public Round Round { get; private set; }
         public int points;
 
-        public GameState(GameSettings settings, StartScreen startScreen, PlayingField playingField, RankingRepository repository)
+        public GameState(GameSettings settings, StartScreen startScreen, PlayingField playingField, RankingRepository repository, Countdown countdown)
         {
             this._settings = settings;
             this._startScreen = startScreen;
             this._playingField = playingField;
             this._repository = repository;
+            this.countdown = countdown;
 
             AnimationTimer = new System.Windows.Forms.Timer();
             AnimationTimer.Interval = 16;
@@ -30,6 +35,9 @@ namespace Aim_Trainer
 
             _repository.LoadOrCreateWholeList();
             _repository.lastEnteredName = _repository.LastEnteredName;
+
+            this.countdown=new Countdown(playingField);
+            
         }
 
         private bool _gameIsStarting;
@@ -50,7 +58,7 @@ namespace Aim_Trainer
             PointsAnimation.Clear();
             AnimationTimer.Stop();
             targetFactory.targets.Clear();
-            await ShowCountdown();
+            await countdown.ShowCountdown();
 
             if (_settings.CurrentModi == GameSettings.Modi.Tracking)
                 AnimationTimer.Start();
@@ -59,45 +67,6 @@ namespace Aim_Trainer
             _playingField.playtimeTimer.Start();
             _gameIsStarting = false;
         }
-
-        private string _countdownText = "";
-        public async Task ShowCountdown()
-        {
-            _playingField.backToStartButton.Enabled = false;
-            for (int i = 3; i > 0; i--)
-            {
-                _countdownText = i.ToString();
-                _playingField.backgroundImagePlayingField.Invalidate();
-                await Task.Delay(700);
-            }
-            _countdownText = "LOS!";
-            _playingField.backgroundImagePlayingField.Invalidate();
-            await Task.Delay(300);
-
-            _countdownText = "";
-            _playingField.backgroundImagePlayingField.Invalidate();
-
-            _playingField.backToStartButton.Enabled = true;
-        }
-
-        private readonly Font _countdownFont = new("Segoe UI", 72, FontStyle.Bold);
-        public void DrawCountdown(Graphics g)
-        {
-            if (_countdownText == "") return;
-
-            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-
-            SizeF size = g.MeasureString(_countdownText, _countdownFont);
-
-            float x = (_playingField.backgroundImagePlayingField.ClientSize.Width - size.Width) / 2;
-            float y = (_playingField.backgroundImagePlayingField.ClientSize.Height - size.Height) / 2;
-
-            using var backgroundShade = new SolidBrush(Color.FromArgb(160, Color.Black));
-            g.DrawString(_countdownText, _countdownFont, backgroundShade, x + 4, y + 4);
-
-            g.DrawString(_countdownText, _countdownFont, Brushes.White, x, y);
-        }
-
 
         public async void PlayTimeTimer_Event()
         {

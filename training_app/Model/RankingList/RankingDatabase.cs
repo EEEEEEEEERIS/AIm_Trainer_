@@ -1,8 +1,8 @@
 ﻿
 using Microsoft.Data.Sqlite;
-using Aim_Trainer.GameData;
+using Aim_Trainer.Model.GameData;
 
-namespace Aim_Trainer.RankingList
+namespace Aim_Trainer.Model.RankingList
 {
     public class RankingDatabase
     {

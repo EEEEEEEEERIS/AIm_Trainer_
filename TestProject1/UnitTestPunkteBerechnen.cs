@@ -1,5 +1,5 @@
-﻿using Aim_Trainer.RankingList;
-using Aim_Trainer.Targets;
+﻿using Aim_Trainer.Model;
+using Aim_Trainer.Model.Targets;
 using System.Drawing;
 using System.Windows.Forms;
 

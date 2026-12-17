@@ -1,4 +1,4 @@
-﻿using Aim_Trainer.GameData;
+﻿using Aim_Trainer.Model.GameData;
 
 namespace Aim_Trainer
 {
@@ -145,10 +145,7 @@ namespace Aim_Trainer
 
         private void HowToPlayButton_Click(object sender, EventArgs e)
         {
-            MessageBox.Show($"Hit the  {GameSettings.PositiveTargetName} targets as fas as you can. " +
-                $"Beware of the  {GameSettings.NegativeTargetName} once which give you minus points." +
-                " Choose between three diffrent difficulties and three playtime settings." +
-                "If you mess around you might find a thing or two out of the ordinary");
+            MessageBox.Show(GameSettings.HowToPlayText);
         }
 
         private async void SecretButton_Click(object sender, EventArgs e)

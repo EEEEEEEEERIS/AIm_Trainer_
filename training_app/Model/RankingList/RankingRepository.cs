@@ -1,7 +1,8 @@
-﻿using Aim_Trainer.GameData;
+﻿using Aim_Trainer.Model.GameData;
+using Aim_Trainer.RankingList;
 using Microsoft.VisualBasic;
 
-namespace Aim_Trainer.RankingList
+namespace Aim_Trainer.Model.RankingList
 {
     public class RankingRepository
     {

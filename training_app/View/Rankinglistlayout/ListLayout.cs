@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using Aim_Trainer.Model.RankingList;
+using System.Text;
 
 namespace Aim_Trainer.RankingList
 {

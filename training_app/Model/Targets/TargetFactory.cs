@@ -1,6 +1,6 @@
-﻿using Aim_Trainer.GameData;
+﻿using Aim_Trainer.Model.GameData;
 
-namespace Aim_Trainer.Targets
+namespace Aim_Trainer.Model.Targets
 {
     public class TargetFactory
     {

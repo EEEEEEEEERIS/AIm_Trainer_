@@ -1,4 +1,4 @@
-﻿namespace Aim_Trainer.GameData
+﻿namespace Aim_Trainer.Model.GameData
 {
     public class Round
     {

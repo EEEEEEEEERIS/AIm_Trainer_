@@ -1,6 +1,6 @@
-﻿using Aim_Trainer.Targets;
+﻿using Aim_Trainer.Model.Targets;
 
-namespace Aim_Trainer.GameData
+namespace Aim_Trainer.Model.GameData
 {
     public class GameSettings
     {
@@ -93,5 +93,11 @@ namespace Aim_Trainer.GameData
             Tracking = 2,
             Wack_a_Mole = 3
         }
+
+        public static string HowToPlayText =>
+        $"Hit the {PositiveTargetName} targets as fast as you can. " +
+        $"Beware of the {NegativeTargetName} ones which give you minus points. " +
+        "Choose between three different difficulties and three playtime settings. " +
+        "If you mess around you might find a thing or two out of the ordinary.";
     }
 }
