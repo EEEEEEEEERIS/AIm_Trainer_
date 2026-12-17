@@ -1,4 +1,4 @@
-using Aim_Trainer.Controllor;
+using Aim_Trainer.Controller;
 using Aim_Trainer.Model.GameData;
 using Aim_Trainer.Model.RankingList;
 using Aim_Trainer.View;
@@ -26,13 +26,14 @@ namespace Aim_Trainer
             playtimeTimer.Interval = 1000;
             playtimeTimer.Tick += PlayTimeTimer_Tick;
 
-            _gameState = new GameState(_settings, _startScreen, this, repository: _repository, countdown);
+            _gameState = new GameState(_settings, _startScreen, this, repository: _repository);
             _gameState.AnimationTimer.Tick += AnimationTimer_Tick;
 
             _gameState.targetFactory.MoorhuhnEvent += (s, e) => _moorhuhn.Animatemoorhunh();
             _gameState.targetFactory.BottelEvent += (s, e) => _bottel.BottelAppearance();
             _moorhuhn.MissedClick += (s, e) => _gameState.PlayingField_MouseClick_Event(e);
             _bottel.MissedClick += (s, e) => _gameState.PlayingField_MouseClick_Event(e);
+            _gameState.RoundStarted += RoundStarted;
 
 
             _moorhuhn.moorhunhHit += (s, e) =>
@@ -103,6 +104,14 @@ namespace Aim_Trainer
             _bottel.BringToFront();
             _bottel.Hide();
 
+        }
+
+        private void RoundStarted(object? sender, EventArgs e)
+        {
+            laughingGIF.Visible = false;
+            crownGIF.Visible = false;
+            contextMenuSettings.Enabled = false;
+            PointsCounter.Text = $"Punkte: {_gameState.Round.Points}";
         }
 
         private async void Start_Button_Click(object sender, EventArgs e)

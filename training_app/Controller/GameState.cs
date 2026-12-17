@@ -5,7 +5,7 @@ using Aim_Trainer.Model.Targets;
 using Aim_Trainer.Targets;
 using Aim_Trainer.View;
 
-namespace Aim_Trainer.Controllor
+namespace Aim_Trainer.Controller
 {
     public class GameState
     {
@@ -18,15 +18,15 @@ namespace Aim_Trainer.Controllor
         private readonly RankingRepository _repository;
         public System.Windows.Forms.Timer AnimationTimer { get; private set; }
         public Round Round { get; private set; }
-        public int points;
+        public event EventHandler? RoundStarted;
 
-        public GameState(GameSettings settings, StartScreen startScreen, PlayingField playingField, RankingRepository repository, Countdown countdown)
+
+        public GameState(GameSettings settings, StartScreen startScreen, PlayingField playingField, RankingRepository repository)
         {
             this._settings = settings;
             this._startScreen = startScreen;
             this._playingField = playingField;
             this._repository = repository;
-            this.countdown = countdown;
 
             AnimationTimer = new System.Windows.Forms.Timer();
             AnimationTimer.Interval = 16;
@@ -48,16 +48,12 @@ namespace Aim_Trainer.Controllor
             _gameIsStarting = true;
 
             _playingField.playtimeTimer.Stop();
-            Round.Reset();
-            Round.RemainingPlaytime = _settings.PlayTime;
-            _playingField.PointsCounter.Text = $"Punkte: {Round.Points}";
+            Round.Reset(_settings.PlayTime);
             _startScreen.Hide();
-            _playingField.laughingGIF.Visible = false;
-            _playingField.crownGIF.Visible = false;
-            _playingField.contextMenuSettings.Enabled = false;
             PointsAnimation.Clear();
             AnimationTimer.Stop();
             targetFactory.targets.Clear();
+            RoundStarted?.Invoke(this, EventArgs.Empty);
             await countdown.ShowCountdown();
 
             if (_settings.CurrentModi == GameSettings.Modi.Tracking)
@@ -68,14 +64,14 @@ namespace Aim_Trainer.Controllor
             _gameIsStarting = false;
         }
 
-        public async void PlayTimeTimer_Event()
+        public async Task PlayTimeTimer_Event()
         {
-            Round.RemainingPlaytime = Round.RemainingPlaytime - 1;
+            Round.PlaytimeCounter();
             _playingField.showsTimeAslabel.Text = "Zeit:" + Round.RemainingPlaytime;
 
             if (Round.RemainingPlaytime <= 0)
             {
-                if (_settings.PlayTime == 30 && Round.Hits <= 0 && _settings.CurrentDifficulty != GameSettings.Difficulty.Easy)
+                if (Round.HasSecretEnding(_settings))
                 {
                     _playingField.heartAnimation.ResetEnding();
 
@@ -97,19 +93,14 @@ namespace Aim_Trainer.Controllor
         public void PlayingField_MouseClick_Event(MouseEventArgs e)
         {
             if (e.Button != MouseButtons.Left) return;
-            Round.Clicks++;
+            Round.RegisterClick();
 
             foreach (AimTarget target in targetFactory.targets)
             {
-                points = ScoreCalculator.CheckingForPoints(e, target);
+                int points = ScoreCalculator.CheckingForPoints(e, target);
                 if (points == 0) continue;
 
-                Round.Points += points;
-
-                if(points>0)
-                {
-                    Round.Hits++;
-                }
+                Round.RegisterHit(points);
 
                 PointsAnimation.Add(points, e.X, e.Y);
 
@@ -132,8 +123,6 @@ namespace Aim_Trainer.Controllor
 
         public async Task GameOver()
         {
-            string noHitEmoticon = "(꒪▿꒪)";
-            string award = "♛";
             _playingField.contextMenuSettings.Enabled = true;
             _playingField.playtimeTimer.Stop();
             AnimationTimer.Stop();
@@ -142,14 +131,6 @@ namespace Aim_Trainer.Controllor
             await _playingField.NoHitEvent();
             await _playingField.CrownEvent();
 
-            if (Round.NoHitEvent)
-            {
-                Round.NoHitEmoticon = " " + noHitEmoticon;
-            }
-            if (Round.CrownEvent)
-            {
-                Round.Award = " " + award;
-            }
             _repository.GameEvaluation(Round);
             _repository.ShowRankingAccordingToDifficulty(difficultyLevel);
         }

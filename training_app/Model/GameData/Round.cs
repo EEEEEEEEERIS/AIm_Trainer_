@@ -1,12 +1,16 @@
-﻿namespace Aim_Trainer.Model.GameData
+﻿using System.Runtime;
+
+namespace Aim_Trainer.Model.GameData
 {
     public class Round
     {
         public int Points { get; set; }
         public int Clicks { get; set; }
         public int Hits { get; set; }
-        public string Award { get; set; } = "";
-        public string NoHitEmoticon { get; set; } = "";
+        private const string NoHitSymbol = "(꒪▿꒪)";
+        private const string AwardSymbol = "♛";
+        public string Award => CrownEvent ? " " + AwardSymbol : "";
+        public string NoHitEmoticon => NoHitEvent ? " " + NoHitSymbol : "";
         public bool NoHitEvent { get; set; }
         public bool CrownEvent { get; set; }
         public int RemainingPlaytime { get; set; }
@@ -24,15 +28,36 @@
         }
         public string Extra => (Award + NoHitEmoticon).Trim();
 
-        public void Reset()
+        public void Reset(int playTime)
         {
             Points = 0;
             Clicks = 0;
             Hits = 0;
-            Award = "";
-            NoHitEmoticon = "";
             NoHitEvent = false;
             CrownEvent = false;
+            RemainingPlaytime = playTime;
         }
+
+        public void RegisterHit(int gainedPoints)
+        {
+            Points += gainedPoints;
+            if (gainedPoints > 0) Hits++;
+        }
+        public void RegisterClick()
+        {
+            Clicks++;
+        }
+        public void PlaytimeCounter()
+        {
+            RemainingPlaytime = RemainingPlaytime - 1;
+        }
+
+
+        public bool HasSecretEnding(GameSettings settings)
+         => settings.PlayTime == 30
+         && Hits <= 0
+         && settings.CurrentDifficulty != GameSettings.Difficulty.Easy;
     }
 }
+
+
