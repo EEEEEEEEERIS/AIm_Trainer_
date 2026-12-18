@@ -13,8 +13,6 @@ namespace Aim_Trainer.Model.Targets
         public event EventHandler? MoorhuhnEvent;
         public event EventHandler? BottelEvent;
 
-
-
         public TargetFactory(GameSettings settings)
         {
             _settings = settings;
