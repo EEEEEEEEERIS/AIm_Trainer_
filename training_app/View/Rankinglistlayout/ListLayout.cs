@@ -1,7 +1,7 @@
 ﻿using Aim_Trainer.Model.RankingList;
 using System.Text;
 
-namespace Aim_Trainer.RankingList
+namespace Aim_Trainer.View.Rankinglistlayout
 {
     public class ListLayout
     {

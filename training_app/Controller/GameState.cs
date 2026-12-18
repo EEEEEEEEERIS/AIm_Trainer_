@@ -34,7 +34,6 @@ namespace Aim_Trainer.Controller
             targetFactory = new TargetFactory(settings);
 
             _repository.LoadOrCreateWholeList();
-            _repository.lastEnteredName = _repository.LastEnteredName;
 
             this.countdown=new Countdown(playingField);
             
@@ -123,13 +122,53 @@ namespace Aim_Trainer.Controller
             _playingField.contextMenuSettings.Enabled = true;
             _playingField.playtimeTimer.Stop();
             AnimationTimer.Stop();
+            _playingField.ShowMessage("Spiel vorbei");
             var difficultyLevel = _settings.CurrentDifficulty;
 
             await _playingField.NoHitEvent();
             await _playingField.CrownEvent();
 
-            _repository.GameEvaluation(Round);
-            _repository.ShowRankingAccordingToDifficulty(difficultyLevel);
+            string username = AskUsername();
+            _repository.RepositoryAddEntry(username, DateTime.Now, Round, _settings.CurrentDifficulty);
+            var list = _repository.GetByDifficulty(difficultyLevel);
+            _playingField.ShowList(list, $"Rangliste von {difficultyLevel}", medals: true);
+        }
+
+        private string AskUsername()
+        {
+            string username;
+
+            do
+            {
+                string input = _playingField.AskForUsername(_repository.LastEnteredName);
+                username = RankingRepository.CleanName(input);
+
+                if (string.IsNullOrWhiteSpace(username))
+                {
+                    _playingField.ShowMessage("Bitte einen Nutzernamen eingeben.");
+                }
+                if (username.Length > 20)
+                {
+                    _playingField.ShowMessage("Maximal 20 Zeichen erlaubt.");
+                }
+            }
+            while (string.IsNullOrWhiteSpace(username) || username.Length > 20);
+
+            _repository.LastEnteredName = username;
+            return username;
+        }
+
+        public void PrepareUserHistoryEntry()
+        {
+            string username = AskUsername();
+            var historieFilter = _repository.HistorieFilter(username);
+
+            if (historieFilter.Count == 0)
+            {
+                _playingField.ShowMessage($"Keine Einträge für {username} gefunden.");
+                return;
+            }
+            _playingField.ShowList(historieFilter, $"Historie von {username}");
         }
 
         public void Return_to_Startscreen()

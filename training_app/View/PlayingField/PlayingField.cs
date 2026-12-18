@@ -2,6 +2,8 @@ using Aim_Trainer.Controller;
 using Aim_Trainer.Model.GameData;
 using Aim_Trainer.Model.RankingList;
 using Aim_Trainer.View;
+using Aim_Trainer.View.Rankinglistlayout;
+using Microsoft.VisualBasic;
 
 namespace Aim_Trainer
 {
@@ -12,8 +14,6 @@ namespace Aim_Trainer
         private readonly GameState _gameState;
         private readonly RankingRepository _repository = new();
         private readonly GameSettings _settings = new();
-        private readonly Countdown countdown;
-
         private readonly Moorhuhn _moorhuhn = new();
         private readonly Bottel _bottel = new();
 
@@ -90,7 +90,7 @@ namespace Aim_Trainer
             _startScreen.StartTitleAnimation();
 
             _startScreen.GameStart += async (s, e) => await _gameState.GameStart();
-            _startScreen.ShowList += (s, e) => _repository.ShowList(_repository.BestUsers(), "Rangliste", true);
+            _startScreen.ShowList += (s, e) => ShowList(_repository.BestUsers(), "Rangliste", true);
             _startScreen.ShowMenu += (s, e) => ShowMenu();
 
 
@@ -112,6 +112,22 @@ namespace Aim_Trainer
             crownGIF.Visible = false;
             contextMenuSettings.Enabled = false;
             PointsCounter.Text = $"Punkte: {_gameState.Round.Points}";
+        }
+
+        public void ShowList(List<RankingEntry> list, string titel, bool medals = false)
+        {
+            using var window = new ListsForm(list, titel, medals);
+            window.ShowDialog();
+        }
+
+        public string AskForUsername(string lastName)
+        {
+            return Interaction.InputBox("Gib deinen Nutzernamen ein", "Nutzername", lastName);
+        }
+
+        public void ShowMessage(string text)
+        {
+            MessageBox.Show(text);
         }
 
         public void HeartEndingShow()
@@ -237,27 +253,30 @@ namespace Aim_Trainer
 
         private void WholeRankingListToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowList(_repository.BestUsers(), "Gesamte Rangliste- Alle Spieler von alle Schwierigkeitsstufen", true);
+            ShowList(_repository.BestUsers(), "Gesamte Rangliste- Alle Spieler von alle Schwierigkeitsstufen", true);
         }
 
         private void RankingMediumToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            _repository.ShowRankingAccordingToDifficulty(GameSettings.Difficulty.Medium);
+            var list = _repository.GetByDifficulty(GameSettings.Difficulty.Medium);
+            ShowList(list, "Rangliste von Easy", medals: true);
         }
 
         private void RankingEasyToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowRankingAccordingToDifficulty(GameSettings.Difficulty.Easy);
+            var list = _repository.GetByDifficulty(GameSettings.Difficulty.Easy);
+            ShowList(list, "Rangliste von Easy", medals: true);
         }
 
         private void RankingHardToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            _repository.ShowRankingAccordingToDifficulty(GameSettings.Difficulty.Hard);
+            var list = _repository.GetByDifficulty(GameSettings.Difficulty.Hard);
+            ShowList(list, "Rangliste von Easy", medals: true);
         }
 
         private void UserHistoryToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.PrepareUserHistoryEntry();
+            _gameState.PrepareUserHistoryEntry();
         }
 
         private void ColorChangeToolStripMenuItem_Click(object sender, EventArgs e)
@@ -267,17 +286,17 @@ namespace Aim_Trainer
 
         private void PlayersTodayToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowList(_repository.PlayersToday(), "Heutige Spieler", true);
+            ShowList(_repository.PlayersToday(), "Heutige Spieler", true);
         }
 
         private void PlayersThisWeekToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowList(_repository.PlayersThisWeek(), "Spieler diese Woche", true);
+            ShowList(_repository.PlayersThisWeek(), "Spieler diese Woche", true);
         }
 
         private void RankingAccordingToHitScoreInPercentegeToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowList(_repository.SortedAfterHitScoreInPercentage(), "Trefferquote Sortiert", true);
+            ShowList(_repository.SortedAfterHitScoreInPercentage(), "Trefferquote Sortiert", true);
         }
 
         private void PlayTime10SecondsToolStripMenuItem_Click(object sender, EventArgs e)

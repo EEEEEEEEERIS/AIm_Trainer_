@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using Aim_Trainer.View;
 using Aim_Trainer.Model.RankingList;
 
-namespace Aim_Trainer.RankingList
+namespace Aim_Trainer.View.Rankinglistlayout
 {
     public class ListsForm : Form
     {

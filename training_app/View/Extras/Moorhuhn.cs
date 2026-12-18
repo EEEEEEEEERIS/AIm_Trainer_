@@ -19,7 +19,7 @@ namespace Aim_Trainer
             DoubleBuffered = true;
         }
 
-        private float _GeschwindigkeitX { get; set; } = 15;
+        private float GeschwindigkeitX { get; set; } = 15;
         public readonly System.Windows.Forms.Timer _moorhunhAnimationTimer = new() { Interval = 16 };
 
         private readonly Image _moorhunhImage = Properties.Resources.moorhunh;
@@ -54,7 +54,7 @@ namespace Aim_Trainer
 
         public void moorhunhBewegen(Size feld)
         {
-            int neuX = _xLocation + (int)_GeschwindigkeitX;
+            int neuX = _xLocation + (int)GeschwindigkeitX;
 
             if (neuX > feld.Width)
             {
@@ -82,8 +82,10 @@ namespace Aim_Trainer
             base.OnMouseDown(e);
 
             if (!ChickenArea.Contains(e.Location))
+            {
+                MissedClick?.Invoke(this, e);
                 return;
-
+            }
             _moorhunhAnimationTimer.Stop();
             Hide();
             moorhunhHit?.Invoke(this, EventArgs.Empty);
