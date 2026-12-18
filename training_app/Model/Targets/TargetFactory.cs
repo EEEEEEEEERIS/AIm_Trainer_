@@ -1,9 +1,6 @@
-﻿using Aim_Trainer.GameData;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Aim_Trainer.Model.GameData;
 
-namespace Aim_Trainer.Targets
+namespace Aim_Trainer.Model.Targets
 {
     public class TargetFactory
     {
@@ -15,8 +12,6 @@ namespace Aim_Trainer.Targets
         private Size _playingFieldSize => _settings.PlayingFieldSize;
         public event EventHandler? MoorhuhnEvent;
         public event EventHandler? BottelEvent;
-
-
 
         public TargetFactory(GameSettings settings)
         {

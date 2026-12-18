@@ -1,7 +1,6 @@
-﻿using Aim_Trainer.Targets;
-using System;
+﻿using Aim_Trainer.Model.Targets;
 
-namespace Aim_Trainer.RankingList
+namespace Aim_Trainer.Model
 {
     public static class ScoreCalculator
     {

@@ -1,6 +1,6 @@
-﻿using Aim_Trainer.Targets;
+﻿using Aim_Trainer.Model.Targets;
 
-namespace Aim_Trainer.GameData
+namespace Aim_Trainer.Model.GameData
 {
     public class GameSettings
     {
@@ -13,10 +13,9 @@ namespace Aim_Trainer.GameData
         public static string PositiveTargetName { get; private set; } = "red";
         public static string NegativeTargetName { get; private set; } = "green";
         public Modi CurrentModi { get; set; } = Modi.Normal;
-        private readonly List<AimTarget> _targets = [];
         public Size PlayingFieldSize = new();
 
-        private void ColoursForColourChange()
+        private string ColoursForColourChange()
         {
             _IsColourChanged = !_IsColourChanged;
             if (_IsColourChanged)
@@ -24,28 +23,30 @@ namespace Aim_Trainer.GameData
                 ColourforPositiveTargets = Brushes.Yellow;
                 ColourforNegativeTargets = Brushes.DeepSkyBlue;
                 ColourForTargetsInnerCircle = Brushes.Black;
-                MessageBox.Show("Colours are now Yellow and Blue");
-
+              
                 PositiveTargetName = "yellow";
                 NegativeTargetName = "blue";
+
+                return "Colours are now Yellow and Blue";
             }
             else
             {
                 ColourforPositiveTargets = Brushes.Red;
                 ColourforNegativeTargets = Brushes.Green;
                 ColourForTargetsInnerCircle = Brushes.White;
-                MessageBox.Show("Colours are now Red and Green");
 
                 PositiveTargetName = "red";
                 NegativeTargetName = "green";
+
+                return "Colours are now Red and Green";
             }
         }
 
-        public void ColourChange()
+        public string ColourChange(List<AimTarget> targets)
         {
-            ColoursForColourChange();
+            string message = ColoursForColourChange();
 
-            foreach (AimTarget target in _targets)
+            foreach (AimTarget target in targets)
             {
                 target.colour = target.IsPositive
                     ? ColourforPositiveTargets
@@ -53,6 +54,7 @@ namespace Aim_Trainer.GameData
 
                 target.colourForTargetsInnerCircle = ColourForTargetsInnerCircle;
             }
+            return message;
         }
 
         public (int positiveTargetsAmount, int negativeTargetsAmount) CircleDistribution => (CurrentModi, CurrentDifficulty) switch
@@ -93,5 +95,11 @@ namespace Aim_Trainer.GameData
             Tracking = 2,
             Wack_a_Mole = 3
         }
+
+        public static string HowToPlayText =>
+        $"Hit the {PositiveTargetName} targets as fast as you can. " +
+        $"Beware of the {NegativeTargetName} ones which give you minus points. " +
+        "Choose between three different difficulties and three playtime settings. " +
+        "If you mess around you might find a thing or two out of the ordinary.";
     }
 }

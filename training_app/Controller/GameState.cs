@@ -1,21 +1,25 @@
-﻿using Aim_Trainer.GameData;
-using Aim_Trainer.RankingList;
+﻿using Aim_Trainer.Model;
+using Aim_Trainer.Model.GameData;
+using Aim_Trainer.Model.RankingList;
+using Aim_Trainer.Model.Targets;
 using Aim_Trainer.Targets;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
+using Aim_Trainer.View;
 
-namespace Aim_Trainer
+namespace Aim_Trainer.Controller
 {
     public class GameState
     {
         private readonly GameSettings _settings;
         private readonly StartScreen _startScreen;
+        public readonly Countdown countdown;
         public PointsAnimation PointsAnimation { get; } = new();
         private PlayingField _playingField;
         public readonly TargetFactory targetFactory;
         private readonly RankingRepository _repository;
         public System.Windows.Forms.Timer AnimationTimer { get; private set; }
         public Round Round { get; private set; }
-        public int points;
+        public event EventHandler? RoundStarted;
+
 
         public GameState(GameSettings settings, StartScreen startScreen, PlayingField playingField, RankingRepository repository)
         {
@@ -30,7 +34,9 @@ namespace Aim_Trainer
             targetFactory = new TargetFactory(settings);
 
             _repository.LoadOrCreateWholeList();
-            _repository.lastEnteredName = _repository.LastEnteredName;
+
+            this.countdown=new Countdown(playingField);
+            
         }
 
         private bool _gameIsStarting;
@@ -41,17 +47,13 @@ namespace Aim_Trainer
             _gameIsStarting = true;
 
             _playingField.playtimeTimer.Stop();
-            Round.Reset();
-            Round.RemainingPlaytime = _settings.PlayTime;
-            _playingField.PointsCounter.Text = $"Punkte: {Round.Points}";
+            Round.Reset(_settings.PlayTime);
             _startScreen.Hide();
-            _playingField.laughingGIF.Visible = false;
-            _playingField.crownGIF.Visible = false;
-            _playingField.contextMenuSettings.Enabled = false;
             PointsAnimation.Clear();
             AnimationTimer.Stop();
             targetFactory.targets.Clear();
-            await ShowCountdown();
+            RoundStarted?.Invoke(this, EventArgs.Empty);
+            await countdown.ShowCountdown();
 
             if (_settings.CurrentModi == GameSettings.Modi.Tracking)
                 AnimationTimer.Start();
@@ -61,57 +63,17 @@ namespace Aim_Trainer
             _gameIsStarting = false;
         }
 
-        private string _countdownText = "";
-        public async Task ShowCountdown()
+        public async Task PlayTimeTimer_Event()
         {
-            _playingField.backToStartButton.Enabled = false;
-            for (int i = 3; i > 0; i--)
-            {
-                _countdownText = i.ToString();
-                _playingField.backgroundImagePlayingField.Invalidate();
-                await Task.Delay(700);
-            }
-            _countdownText = "LOS!";
-            _playingField.backgroundImagePlayingField.Invalidate();
-            await Task.Delay(300);
-
-            _countdownText = "";
-            _playingField.backgroundImagePlayingField.Invalidate();
-
-            _playingField.backToStartButton.Enabled = true;
-        }
-
-        private readonly Font _countdownFont = new("Segoe UI", 72, FontStyle.Bold);
-        public void DrawCountdown(Graphics g)
-        {
-            if (_countdownText == "") return;
-
-            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-
-            SizeF size = g.MeasureString(_countdownText, _countdownFont);
-
-            float x = (_playingField.backgroundImagePlayingField.ClientSize.Width - size.Width) / 2;
-            float y = (_playingField.backgroundImagePlayingField.ClientSize.Height - size.Height) / 2;
-
-            using var backgroundShade = new SolidBrush(Color.FromArgb(160, Color.Black));
-            g.DrawString(_countdownText, _countdownFont, backgroundShade, x + 4, y + 4);
-
-            g.DrawString(_countdownText, _countdownFont, Brushes.White, x, y);
-        }
-
-
-        public async void PlayTimeTimer_Event()
-        {
-            Round.RemainingPlaytime = Round.RemainingPlaytime - 1;
-            _playingField.showsTimeAslabel.Text = "Zeit:" + Round.RemainingPlaytime;
+            Round.PlaytimeCounter();
 
             if (Round.RemainingPlaytime <= 0)
             {
-                if (_settings.PlayTime == 30 && Round.Hits <= 0 && _settings.CurrentDifficulty != GameSettings.Difficulty.Easy)
+                if (Round.HasSecretEnding(_settings))
                 {
                     _playingField.heartAnimation.ResetEnding();
 
-                    _playingField.heartAnimation.Show();
+                    _playingField.HeartEndingShow();
 
                     _playingField.playtimeTimer.Stop();
                     return;
@@ -129,23 +91,17 @@ namespace Aim_Trainer
         public void PlayingField_MouseClick_Event(MouseEventArgs e)
         {
             if (e.Button != MouseButtons.Left) return;
-            Round.Clicks++;
+            Round.RegisterClick();
 
             foreach (AimTarget target in targetFactory.targets)
             {
-                points = ScoreCalculator.CheckingForPoints(e, target);
+                int points = ScoreCalculator.CheckingForPoints(e, target);
                 if (points == 0) continue;
 
-                Round.Points += points;
-
-                if(points>0)
-                {
-                    Round.Hits++;
-                }
+                Round.RegisterHit(points);
 
                 PointsAnimation.Add(points, e.X, e.Y);
 
-                _playingField.PointsCounter.Text = "Punkte: " + Round.Points;
                 targetFactory.RenewPositionOfTargets(target);
             }
         }
@@ -159,31 +115,60 @@ namespace Aim_Trainer
                 targetFactory.TrackingAnimation(_playingField.backgroundImagePlayingField.ClientSize);
             }
 
-            _playingField.backgroundImagePlayingField.Invalidate();
         }
 
         public async Task GameOver()
         {
-            string noHitEmoticon = "(꒪▿꒪)";
-            string award = "♛";
             _playingField.contextMenuSettings.Enabled = true;
             _playingField.playtimeTimer.Stop();
             AnimationTimer.Stop();
+            _playingField.ShowMessage("Spiel vorbei");
             var difficultyLevel = _settings.CurrentDifficulty;
 
             await _playingField.NoHitEvent();
             await _playingField.CrownEvent();
 
-            if (Round.NoHitEvent)
+            string username = AskUsername();
+            _repository.RepositoryAddEntry(username, DateTime.Now, Round, _settings.CurrentDifficulty);
+            var list = _repository.GetByDifficulty(difficultyLevel);
+            _playingField.ShowList(list, $"Rangliste von {difficultyLevel}", medals: true);
+        }
+
+        private string AskUsername()
+        {
+            string username;
+
+            do
             {
-                Round.NoHitEmoticon = " " + noHitEmoticon;
+                string input = _playingField.AskForUsername(_repository.LastEnteredName);
+                username = RankingRepository.CleanName(input);
+
+                if (string.IsNullOrWhiteSpace(username))
+                {
+                    _playingField.ShowMessage("Bitte einen Nutzernamen eingeben.");
+                }
+                if (username.Length > 20)
+                {
+                    _playingField.ShowMessage("Maximal 20 Zeichen erlaubt.");
+                }
             }
-            if (Round.CrownEvent)
+            while (string.IsNullOrWhiteSpace(username) || username.Length > 20);
+
+            _repository.LastEnteredName = username;
+            return username;
+        }
+
+        public void PrepareUserHistoryEntry()
+        {
+            string username = AskUsername();
+            var historieFilter = _repository.HistorieFilter(username);
+
+            if (historieFilter.Count == 0)
             {
-                Round.Award = " " + award;
+                _playingField.ShowMessage($"Keine Einträge für {username} gefunden.");
+                return;
             }
-            _repository.GameEvaluation(Round);
-            _repository.ShowRankingAccordingToDifficulty(difficultyLevel);
+            _playingField.ShowList(historieFilter, $"Historie von {username}");
         }
 
         public void Return_to_Startscreen()

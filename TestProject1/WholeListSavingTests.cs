@@ -1,5 +1,6 @@
-﻿using Aim_Trainer.GameData;
-using Aim_Trainer.RankingList;
+﻿using Aim_Trainer.Model;
+using Aim_Trainer.Model.GameData;
+using Aim_Trainer.Model.RankingList;
 
 namespace TestProject1
 {

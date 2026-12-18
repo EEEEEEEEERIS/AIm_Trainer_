@@ -4,8 +4,10 @@ using System.Text;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Aim_Trainer.View;
+using Aim_Trainer.Model.RankingList;
 
-namespace Aim_Trainer.RankingList
+namespace Aim_Trainer.View.Rankinglistlayout
 {
     public class ListsForm : Form
     {
@@ -35,7 +37,8 @@ namespace Aim_Trainer.RankingList
                 ForeColor = Color.FromArgb(230, 230, 240),
             };
 
-            Controls.Add(_textboxForForm); }
+            Controls.Add(_textboxForForm);
+        }
 
         protected override async void OnShown(EventArgs e)
         {
@@ -88,6 +91,11 @@ namespace Aim_Trainer.RankingList
                 position += symbol.Length;
             }
             box.Select(0, 0);
+        }
+
+        private void InitializeComponent()
+        {
+
         }
 
         private void ColouringForLines(RichTextBox box, int lineNumber, Color colour)

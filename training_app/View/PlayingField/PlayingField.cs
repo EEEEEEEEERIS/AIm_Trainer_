@@ -1,6 +1,9 @@
-using Aim_Trainer.GameData;
-using Aim_Trainer.RankingList;
-using Aim_Trainer.Targets;
+using Aim_Trainer.Controller;
+using Aim_Trainer.Model.GameData;
+using Aim_Trainer.Model.RankingList;
+using Aim_Trainer.View;
+using Aim_Trainer.View.Rankinglistlayout;
+using Microsoft.VisualBasic;
 
 namespace Aim_Trainer
 {
@@ -11,7 +14,6 @@ namespace Aim_Trainer
         private readonly GameState _gameState;
         private readonly RankingRepository _repository = new();
         private readonly GameSettings _settings = new();
-
         private readonly Moorhuhn _moorhuhn = new();
         private readonly Bottel _bottel = new();
 
@@ -24,16 +26,17 @@ namespace Aim_Trainer
             playtimeTimer.Interval = 1000;
             playtimeTimer.Tick += PlayTimeTimer_Tick;
 
-            _gameState = new GameState(_settings, _startScreen, this, _repository);
+            _gameState = new GameState(_settings, _startScreen, this, repository: _repository);
             _gameState.AnimationTimer.Tick += AnimationTimer_Tick;
 
-            _gameState.targetFactory.MoorhuhnEvent += (s, e) => _moorhuhn.AnimateMoorhuhn();
+            _gameState.targetFactory.MoorhuhnEvent += (s, e) => _moorhuhn.Animatemoorhunh();
             _gameState.targetFactory.BottelEvent += (s, e) => _bottel.BottelAppearance();
             _moorhuhn.MissedClick += (s, e) => _gameState.PlayingField_MouseClick_Event(e);
             _bottel.MissedClick += (s, e) => _gameState.PlayingField_MouseClick_Event(e);
+            _gameState.RoundStarted += RoundStarted;
 
 
-            _moorhuhn.MoorhuhnHit += (s, e) =>
+            _moorhuhn.moorhunhHit += (s, e) =>
             {
                 if (_moorhuhn.chickenSize > 50)
                 {
@@ -87,7 +90,7 @@ namespace Aim_Trainer
             _startScreen.StartTitleAnimation();
 
             _startScreen.GameStart += async (s, e) => await _gameState.GameStart();
-            _startScreen.ShowList += (s, e) => _repository.ShowList(_repository.BestUsers(), "Rangliste", true);
+            _startScreen.ShowList += (s, e) => ShowList(_repository.BestUsers(), "Rangliste", true);
             _startScreen.ShowMenu += (s, e) => ShowMenu();
 
 
@@ -103,6 +106,35 @@ namespace Aim_Trainer
 
         }
 
+        private void RoundStarted(object? sender, EventArgs e)
+        {
+            laughingGIF.Visible = false;
+            crownGIF.Visible = false;
+            contextMenuSettings.Enabled = false;
+            PointsCounter.Text = $"Punkte: {_gameState.Round.Points}";
+        }
+
+        public void ShowList(List<RankingEntry> list, string titel, bool medals = false)
+        {
+            using var window = new ListsForm(list, titel, medals);
+            window.ShowDialog();
+        }
+
+        public string AskForUsername(string lastName)
+        {
+            return Interaction.InputBox("Gib deinen Nutzernamen ein", "Nutzername", lastName);
+        }
+
+        public void ShowMessage(string text)
+        {
+            MessageBox.Show(text);
+        }
+
+        public void HeartEndingShow()
+        {
+            heartAnimation.Show();
+        }
+
         private async void Start_Button_Click(object sender, EventArgs e)
         {
             _startScreen.Hide();
@@ -116,7 +148,8 @@ namespace Aim_Trainer
 
         private async void PlayTimeTimer_Tick(object? sender, EventArgs e)
         {
-            _gameState.PlayTimeTimer_Event();
+            await _gameState.PlayTimeTimer_Event();
+            showsTimeAslabel.Text = "Zeit: " + _gameState.Round.RemainingPlaytime;
         }
       
         private void PlayingField_Paint(object? sender, PaintEventArgs e)
@@ -124,18 +157,20 @@ namespace Aim_Trainer
             _gameState.targetFactory.DrawTargets(e);
             _gameState.AnimationTimer.Start();
             _gameState.PointsAnimation.Draw(e.Graphics);
-            _gameState.DrawCountdown(e.Graphics);
+            _gameState.countdown.DrawCountdown(e.Graphics);
 
         }
 
         public void PlayingField_MouseClick(object? sender, MouseEventArgs e)
         {
              _gameState.PlayingField_MouseClick_Event(e);
+             PointsCounter.Text = "Punkte: " + _gameState.Round.Points;
         }
 
        private void AnimationTimer_Tick(object? sender, EventArgs e)
         {
             _gameState.AnimationTimer_Event();
+            backgroundImagePlayingField.Invalidate();
         }
 
         public void ShowMenu()
@@ -218,47 +253,52 @@ namespace Aim_Trainer
 
         private void WholeRankingListToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowList(_repository.BestUsers(), "Gesamte Rangliste- Alle Spieler von alle Schwierigkeitsstufen", true);
+            ShowList(_repository.BestUsers(), "Gesamte Rangliste- Alle Spieler von alle Schwierigkeitsstufen", true);
         }
 
         private void RankingMediumToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            _repository.ShowRankingAccordingToDifficulty(GameSettings.Difficulty.Medium);
+            var list = _repository.GetByDifficulty(GameSettings.Difficulty.Medium);
+            ShowList(list, "Rangliste von Easy", medals: true);
         }
 
         private void RankingEasyToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowRankingAccordingToDifficulty(GameSettings.Difficulty.Easy);
+            var list = _repository.GetByDifficulty(GameSettings.Difficulty.Easy);
+            ShowList(list, "Rangliste von Easy", medals: true);
         }
 
         private void RankingHardToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            _repository.ShowRankingAccordingToDifficulty(GameSettings.Difficulty.Hard);
+            var list = _repository.GetByDifficulty(GameSettings.Difficulty.Hard);
+            ShowList(list, "Rangliste von Easy", medals: true);
         }
 
         private void UserHistoryToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.PrepareUserHistoryEntry();
+            _gameState.PrepareUserHistoryEntry();
         }
 
         private void ColorChangeToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _settings.ColourChange();
+            string message = _settings.ColourChange(_gameState.targetFactory.targets);
+            ShowMessage(message);
+            backgroundImagePlayingField.Invalidate();
         }
 
         private void PlayersTodayToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowList(_repository.PlayersToday(), "Heutige Spieler", true);
+            ShowList(_repository.PlayersToday(), "Heutige Spieler", true);
         }
 
         private void PlayersThisWeekToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowList(_repository.PlayersThisWeek(), "Spieler diese Woche", true);
+            ShowList(_repository.PlayersThisWeek(), "Spieler diese Woche", true);
         }
 
         private void RankingAccordingToHitScoreInPercentegeToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _repository.ShowList(_repository.SortedAfterHitScoreInPercentage(), "Trefferquote Sortiert", true);
+            ShowList(_repository.SortedAfterHitScoreInPercentage(), "Trefferquote Sortiert", true);
         }
 
         private void PlayTime10SecondsToolStripMenuItem_Click(object sender, EventArgs e)
