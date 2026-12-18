@@ -281,7 +281,9 @@ namespace Aim_Trainer
 
         private void ColorChangeToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            _settings.ColourChange();
+            string message = _settings.ColourChange(_gameState.targetFactory.targets);
+            ShowMessage(message);
+            backgroundImagePlayingField.Invalidate();
         }
 
         private void PlayersTodayToolStripMenuItem_Click(object sender, EventArgs e)
